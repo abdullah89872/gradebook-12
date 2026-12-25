@@ -1,22 +1,52 @@
+
 package pk.edu.comsats.csc418;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-class AppTest {
+public class AppTest {
 
     @Test
-    void parsesQueryString() {
-        Map<String, String> q = App.query("marks=75&name=ali");
-        assertEquals("75", q.get("marks"));
-        assertEquals("ali", q.get("name"));
+    void marksBelowPassBoundary() {
+        assertEquals("FAIL", App.calculateGrade(40));
     }
 
     @Test
-    void emptyQueryGivesEmptyMap() {
-        assertTrue(App.query(null).isEmpty());
+    void marksAtPassBoundary() {
+        assertEquals("PASS", App.calculateGrade(41));
+    }
+
+    @Test
+    void marksBelowAGradeBoundary() {
+        assertEquals("PASS", App.calculateGrade(84));
+    }
+
+    @Test
+    void marksAtAGradeBoundary() {
+        assertEquals("A", App.calculateGrade(85));
+    }
+
+    @Test
+    void zeroMarks() {
+        assertEquals("FAIL", App.calculateGrade(0));
+    }
+
+    @Test
+    void fullMarks() {
+        assertEquals("A", App.calculateGrade(100));
+    }
+
+    @Test
+    void negativeMarksAreInvalid() {
+        assertThrows(IllegalArgumentException.class,
+                () -> App.calculateGrade(-5));
+    }
+
+    @Test
+    void marksAbove100AreInvalid() {
+        assertThrows(IllegalArgumentException.class,
+                () -> App.calculateGrade(101));
     }
 }
